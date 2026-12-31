@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leviathan · Event-driven trading lab</title>
+<style>
+:root{--ink:#162f40;--nav:#0e2230;--teal:#056b61;--mint:#71ecd0;--line:#d9e3e7;--mono:"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-padding-top:28px}
+body{margin:0;background:#fcfdfd;color:var(--ink);font:17px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+nav{background:var(--nav);padding:36px 24px 25px;position:fixed;top:0;bottom:0;left:0;width:284px;overflow:auto;color:#cfe0e9;display:flex;flex-direction:column}
+.brand{color:white;display:flex;align-items:center;gap:10px;letter-spacing:2.3px;font-weight:750}
+.brand svg{width:34px}
+.guide-kicker{font:600 11px/1.5 var(--mono);letter-spacing:1.6px;text-transform:uppercase;color:var(--teal)}
+nav .guide-kicker{margin:56px 8px 14px;color:#8fadb9}
+nav a{text-decoration:none;display:flex;gap:12px;color:#d9e5eb;font-size:14px;line-height:1.4;padding:13px 9px;border-radius:6px}
+nav a b{font:12px/1.65 var(--mono);color:#85aaa9}
+nav a.active,nav a:hover{background:#1a3945;color:var(--mint)}
+nav a.active b{color:var(--mint)}
+nav .end{border-top:1px solid #284653;padding-top:17px;margin:26px 7px 0;font-size:13px;color:#9db7c7}
+nav .spacer{flex:1}
+main{margin-left:284px;padding:48px clamp(24px,6vw,106px) 100px}
+article{max-width:880px;margin:auto;min-width:0}
+h1,h2,h3{line-height:1.18;letter-spacing:-.03em;color:var(--nav);text-wrap:balance}
+h1{font-size:clamp(50px,6vw,76px);margin:10px 0 0}
+h2{display:flex;align-items:baseline;gap:18px;margin:68px 0 22px;border-top:1px solid #bdccd1;padding-top:31px;font-size:clamp(27px,3vw,36px)}
+h2:first-of-type{margin-top:32px}
+h2 small{font:600 16px var(--mono);color:var(--teal);letter-spacing:0}
+h3{font-size:24px;margin-top:40px}
+p{margin:16px 0}
+h1+p{color:#375366;margin-top:9px}
+h1+p+p{font-size:21px;line-height:1.5;max-width:770px}
+a{color:var(--teal);text-underline-offset:3px;text-decoration-thickness:1px}
+code{font: .88em/1.5 var(--mono);background:#eaf0f2;padding:2px 4px;border-radius:4px;overflow-wrap:anywhere}
+pre{background:#102738;border-radius:10px;padding:20px 22px;overflow:auto;color:#d4f8ef;line-height:1.4;tab-size:4}
+pre code{font:14px/1.7 var(--mono);color:inherit;background:none;padding:0}
+li{margin-bottom:13px;padding-left:6px}
+li::marker{font-weight:700;color:var(--teal)}
+ol{padding-left:24px}
+.scroll,.diagram{overflow:auto}
+.scroll{border:1px solid var(--line);border-radius:10px;margin:24px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55}
+th{text-align:left;background:#e9f2f1;color:#173f42}
+th,td{padding:12px 15px;vertical-align:top;border-bottom:1px solid var(--line);min-width:88px}
+td:first-child{min-width:145px;font-weight:600}
+td[align=right],th[align=right]{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+figure{margin:25px 0 30px;background:white;border:1px solid var(--line);border-radius:12px;padding:16px}
+.diagram svg{display:block;height:auto;margin:0 auto;width:100%;min-width:min(var(--natural-width),650px)}
+.diagram .edgeLabel text,.diagram .messageText,.diagram .loopText{paint-order:stroke;stroke:#fff!important;stroke-width:3px!important;stroke-linejoin:round}
+details{border-top:1px solid var(--line);margin-top:13px;padding-top:12px}
+summary{font-size:14px;font-weight:600;cursor:pointer;color:var(--teal)}
+#inspector{color:#dae9ef;background:#102b39;border-radius:16px;margin:26px 0;padding:25px;font-size:15px;line-height:1.45}
+#inspector .guide-kicker{color:var(--mint)}
+#inspector h3{color:white;margin:7px 0 0;font-size:23px}
+#inspector header,#inspector .tools{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
+#inspector button,#inspector select{background:#1c404e;color:white;font:600 14px -apple-system,Arial,sans-serif;border:1px solid #4d7180;padding:10px;border-radius:7px;cursor:pointer}
+#inspector button:hover{color:var(--mint)}
+#inspector button:disabled{opacity:.55;cursor:default}
+#inspector .values{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 16px;gap:12px}
+#inspector .values div{font-size:13px;color:#a8c1cf}
+#inspector strong{display:block;font-size:clamp(17px,1.8vw,24px);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:white}
+#chart{width:100%;display:block;cursor:crosshair}
+#inspector input{width:100%;accent-color:var(--mint);cursor:pointer;margin:8px 0 14px}
+#inspector label[for=tick]{font:14px var(--mono);color:#cbe0e9}
+#decision{padding:15px;background:#1c3b49;border-left:3px solid var(--mint);min-height:55px;margin:16px 0 0}
+#inspector .axis{display:flex;justify-content:space-between;color:#afc8d0;font-size:12px;gap:12px}
+@media(max-width:1000px){
+ nav{width:auto;position:static;display:block;padding:18px 24px}
+ nav .guide-kicker,nav .end,nav a{display:none}
+ main{margin:0;padding:32px 26px 60px}
+}
+@media(max-width:620px){
+ main{padding:26px 16px 58px}body{font-size:16px}h1+p+p{font-size:18px}
+ h2{gap:11px;margin-top:42px;padding-top:22px}figure{padding:8px}
+ #inspector{padding:17px}#inspector .values{grid-template-columns:repeat(2,1fr)}
+ #inspector strong{font-size:20px}.diagram svg{min-width:min(var(--natural-width),680px)}
+}
+@media print{nav,details,.tools,input{display:none!important}main{margin:0;padding:0}body{font:11pt/1.45 Arial}figure,pre,tr,#inspector{break-inside:avoid}h2,h3{break-after:avoid}pre{white-space:pre-wrap}*{print-color-adjust:exact}.diagram svg{max-height:8in}}
+</style>
+<nav aria-label="Chapters">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 5v20l12 10 13-11H19l-4-4V5l-7 5 M21 18l6-10 6 10-6-3z" fill="none" stroke="#71ecd0" stroke-width="2"/></svg> LEVIATHAN</div>
+<div class="guide-kicker">Field guide</div>
+<!-- nav -->
+<div class="spacer"></div>
+<div class="end"><a style="padding:0;margin-bottom:10px;color:#71ecd0" href="WALKTHROUGH.md">Markdown source ↗</a>Offline edition · Synthetic data<br>All balances and orders simulated.</div>
+</nav>
+<main><article>
+<div class="guide-kicker">Engineering lab &nbsp; / &nbsp; Event-driven systems</div>
+<h1>Leviathan</h1>
+<!-- article -->
+</article></main>
+<script>
+const headings=[...document.querySelectorAll('h2')];
+const links=[...document.querySelectorAll('nav a[href^="#"]')];
+function setChapter(){
+ const index=Math.max(0,headings.findLastIndex(h=>h.getBoundingClientRect().top<125));
+ links.forEach((a,i)=>a.classList.toggle('active',i===index));
+}
+setChapter(); window.addEventListener('scroll',setChapter,{passive:true});
+const runs=/* snapshots */;
+const $=id=>document.getElementById(id);
+const cash=c=>(c<0?'-':'')+'$'+Math.floor(Math.abs(c)/100).toLocaleString('en-US')+'.'+String(Math.abs(c)%100).padStart(2,'0');
+const bounds=runs.flatMap(r=>r.curve.map(p=>p[3]));
+const bottom=Math.min(...bounds),topValue=Math.max(...bounds);
+const x=i=>8+784*i/239,y=e=>126-110*(e-bottom)/(topValue-bottom);
+function paint(){
+ const run=runs[Number($('scenario').value)],n=Number($('tick').value);
+ const [last,bank,qty,equity,time]=run.curve[n-1];
+ $('number').textContent='Event '+n+' / 240 · '+time+' UTC';
+ $('price').textContent=cash(last);$('cash').textContent=cash(bank);
+ $('qty').textContent=qty;$('equity').textContent=cash(equity);
+ $('prev').disabled=n<=1;$('next').disabled=n>=240;
+ const points=run.curve.map((p,i)=>x(i).toFixed(2)+','+y(p[3]).toFixed(2));
+ $('trace').setAttribute('points',points.join(' '));
+ $('past').setAttribute('points',points.slice(0,n).join(' '));
+ $('cursor').setAttribute('transform','translate('+x(n-1)+' 0)');
+ $('marker').setAttribute('cy',y(equity));
+ $('high').textContent=cash(topValue);$('low').textContent=cash(bottom);
+ const lines=[];
+ for(const [sig,fill,side,price,fee,reason,status] of run.orders){
+  const gap=reason?.startsWith('fill rejected');
+  if(fill===n) lines.push(side+' filled · 10 lots at '+cash(price)+' per lot, '+cash(fee)+' fee. Signal at event '+sig+'.');
+  if(sig+1===n&&gap) lines.push('Signal '+sig+' failed the next price check. '+reason+'.');
+  if(sig===n) lines.push(side+(status==='REJECTED'&&!gap?' rejected · '+reason+'.':status==='EXPIRED'?' expired at the end of the stream.':' signal accepted. Wait for the next price.'));
+ }
+ $('decision').textContent=lines.join(' ') || (n<12?'Building the first 12-price window.':qty?'Holding 10 lots. Equity moves with the price.':'Flat. No order at this event.');
+}
+function jump(n){$('tick').value=Math.max(1,Math.min(240,n));paint()}
+$('prev').onclick=()=>jump(Number($('tick').value)-1);
+$('next').onclick=()=>jump(Number($('tick').value)+1);
+$('signal').onclick=()=>jump(12);
+$('tick').oninput=paint;$('scenario').onchange=paint;
+$('chart').onclick=e=>{const b=$('chart').getBoundingClientRect();jump(1+Math.round((((e.clientX-b.left)/b.width)*800-8)*239/784))};
+paint();
+</script>
+</html>
+<!-- inspector template -->
+<section id="inspector" aria-label="Interactive synthetic momentum replay">
+<header><div><div class="guide-kicker">AAPL · Synthetic replay</div><h3>Step through the first trade</h3></div>
+<select id="scenario" aria-label="Replay assumptions">
+<option value="0">Default · 3 bp slippage</option>
+<option value="1">Lower buy limit · $1,840</option>
+<option value="2">Higher slippage · 20 bp</option>
+</select></header>
+<div class="values">
+<div>Last price<strong id="price"></strong></div><div>Simulated cash<strong id="cash"></strong></div>
+<div>Lots held<strong id="qty"></strong></div><div>Equity<strong id="equity"></strong></div>
+</div>
+<div class="axis"><span>Equity · full replay in gray</span><span id="high"></span></div>
+<svg id="chart" viewBox="0 0 800 142" role="img" aria-label="Simulated equity across 240 events. The bright line runs to the selected event.">
+<path d="M8 16H792M8 71H792M8 126H792" stroke="#305261" stroke-dasharray="4 5"/>
+<polyline id="trace" fill="none" stroke="#7c929f" stroke-width="2"/>
+<polyline id="past" fill="none" stroke="#71ecd0" stroke-width="3"/>
+<g id="cursor"><path d="M0 0V142" stroke="#f6be70" stroke-width="1.4"/><circle id="marker" r="5" fill="#f6be70" stroke="#0e2230" stroke-width="2"/></g>
+</svg>
+<div class="axis"><span>14:30 to 18:29 UTC · January 5, 2026</span><span id="low"></span></div>
+<input id="tick" type="range" min="1" max="240" step="1" value="13">
+<div class="tools"><label for="tick" id="number">Selected event</label>
+<div><button id="prev">← Prev</button> <button id="next">Next →</button> <button id="signal">First signal</button></div></div>
+<p id="decision" aria-live="polite"></p>
+</section>

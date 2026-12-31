@@ -1,0 +1,29 @@
+---
+- name: Stage the synthetic replay exercise on this computer only
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+  vars:
+    ansible_python_interpreter: "{{ ansible_playbook_python }}"
+    repo: "{{ playbook_dir }}/../.."
+    stage: "{{ repo }}/.cache/replay-node"
+  tasks:
+    - name: Keep the staged node private to this user
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0700"
+      loop:
+        - "{{ stage }}"
+        - "{{ stage }}/testdata"
+
+    - name: Copy only the worker, offline reporter and synthetic fixture
+      ansible.builtin.copy:
+        src: "{{ repo }}/{{ item.src }}"
+        dest: "{{ stage }}/{{ item.dest }}"
+        mode: "{{ item.mode }}"
+      loop:
+        - { src: "bin/eventlab", dest: "eventlab", mode: "0700" }
+        - { src: "scripts/lab_report.py", dest: "lab_report.py", mode: "0600" }
+        - { src: "testdata/synthetic-v1.csv", dest: "testdata/synthetic-v1.csv", mode: "0600" }

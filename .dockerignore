@@ -1,0 +1,26 @@
+# Only the inputs used by Dockerfile may enter the build context.
+**
+!go.mod
+!cmd/
+!cmd/**/
+!cmd/**/*.go
+!internal/
+!internal/**/
+!internal/**/*.go
+!testdata/
+!testdata/synthetic-v1.csv
+!web/
+!web/package.json
+!web/package-lock.json
+!web/index.html
+!web/tsconfig.json
+!web/vite.config.ts
+!web/public/
+!web/public/favicon.svg
+!web/src/
+!web/src/**
+!web/test/
+!web/test/**
+**/.env*
+**/*.key
+**/*.pem

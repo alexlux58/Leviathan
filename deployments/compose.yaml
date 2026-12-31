@@ -1,0 +1,21 @@
+# Optional local profile. Uses host networking on Linux; Docker Desktop must enable
+# host networking explicitly. Direct native startup is the default on macOS.
+services:
+  leviathan:
+    build:
+      context: ..
+    network_mode: host
+    environment:
+      LEVIATHAN_OPERATOR_TOKEN: ${LEVIATHAN_OPERATOR_TOKEN:-${AEGIS_OPERATOR_TOKEN:?set a random token of at least 24 characters}}
+    volumes:
+      - aegis-local:/app/.data
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 512m
+    cpus: 1
+volumes:
+  # Preserve the existing volume identity across the project rename.
+  aegis-local:

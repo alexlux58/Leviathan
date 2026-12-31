@@ -1,0 +1,1021 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Leviathan local research API",
+    "version": "0.1.0",
+    "description": "Single-operator loopback API. Synthetic historical replay only. Fees and monetary amounts in integer USD cents; quantities whole lots. Risk limits cannot exceed initial cash. No broker or real-money submissions. Bodies must use application/json exactly. Experiment execution is synchronous, bounded and idempotent."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8787"
+    }
+  ],
+  "security": [
+    {
+      "operatorToken": []
+    }
+  ],
+  "paths": {
+    "/v1/status": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "status"
+      }
+    },
+    "/v1/markets": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Market"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "markets"
+      }
+    },
+    "/v1/strategies": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Strategy"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "strategies"
+      }
+    },
+    "/v1/audit": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Audit"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "audit"
+      }
+    },
+    "/v1/health": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "status": {
+                      "const": "ok"
+                    },
+                    "engine": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "engine"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "health",
+        "security": []
+      }
+    },
+    "/v1/ready": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "status": {
+                      "const": "ready"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "ready",
+        "security": []
+      }
+    },
+    "/v1/experiments": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Record"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "listExperiments"
+      },
+      "post": {
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "Existing completed experiment returned on idempotent retry",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "runExperiment",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Config"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{8,128}$"
+            }
+          }
+        ]
+      }
+    },
+    "/v1/experiments/{id}": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Record"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "getExperiment"
+      },
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          }
+        }
+      ]
+    },
+    "/v1/operations/emergency-stop": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stopped"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "emergency-stop",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Control"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/operations/reset": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stopped"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected; inspect HTTP status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "reset",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 5,
+                    "maxLength": 240
+                  },
+                  "confirmation": {
+                    "const": "RESUME SIMULATION"
+                  }
+                },
+                "required": [
+                  "reason",
+                  "confirmation"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/trading/activation-requests": {
+      "post": {
+        "operationId": "rejectLiveActivation",
+        "responses": {
+          "403": {
+            "description": "Live activation always disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "operatorToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Local development operator token, at least 24 characters; production OIDC is not implemented."
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "Config": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "strategy": {
+            "enum": [
+              "momentum",
+              "mean_reversion",
+              "moving_average"
+            ]
+          },
+          "symbol": {
+            "enum": [
+              "AAPL",
+              "BTC/USD"
+            ]
+          },
+          "mode": {
+            "const": "HISTORICAL_REPLAY"
+          },
+          "initial_cash_cents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 10000,
+            "maximum": 1000000000000
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "window": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 100
+          },
+          "threshold_bps": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 2000
+          },
+          "fee_bps": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "slippage_bps": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "max_order_cents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 1000000000000
+          },
+          "max_exposure_cents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 1000000000000
+          },
+          "max_loss_cents": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 1,
+            "maximum": 1000000000000
+          }
+        },
+        "required": [
+          "name",
+          "strategy",
+          "symbol",
+          "mode",
+          "initial_cash_cents",
+          "quantity",
+          "window",
+          "threshold_bps",
+          "fee_bps",
+          "slippage_bps",
+          "max_order_cents",
+          "max_exposure_cents",
+          "max_loss_cents"
+        ]
+      },
+      "Order": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "BUY",
+              "SELL"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "signal_sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fill_sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "price_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fee_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "FILLED",
+              "REJECTED",
+              "EXPIRED"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "side",
+          "quantity",
+          "signal_sequence",
+          "fee_cents",
+          "status"
+        ]
+      },
+      "Point": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "price_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "equity_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cash_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantity": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "timestamp",
+          "sequence",
+          "price_cents",
+          "equity_cents",
+          "cash_cents",
+          "quantity"
+        ]
+      },
+      "Metrics": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "initial_cash_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "equity_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "net_pnl_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "gross_pnl_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fees_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "slippage_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "max_drawdown_cents": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "filled_orders": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "rejected_orders": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "expired_orders": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "position_quantity": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "exposure_cents": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "initial_cash_cents",
+          "equity_cents",
+          "net_pnl_cents",
+          "gross_pnl_cents",
+          "fees_cents",
+          "slippage_cents",
+          "max_drawdown_cents",
+          "filled_orders",
+          "rejected_orders",
+          "expired_orders",
+          "position_quantity",
+          "exposure_cents"
+        ]
+      },
+      "Runtime": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "go": {
+            "type": "string"
+          },
+          "platform": {
+            "type": "string"
+          },
+          "binary_sha256": {
+            "type": "string"
+          },
+          "image_digest": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "go",
+          "platform",
+          "binary_sha256",
+          "image_digest"
+        ]
+      },
+      "Audit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sequence",
+          "timestamp",
+          "action",
+          "reason",
+          "actor"
+        ]
+      },
+      "Control": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 240
+          },
+          "confirmation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "Stopped": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stopped": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "stopped"
+        ]
+      },
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "schema": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "strategy_version": {
+            "type": "string"
+          },
+          "fill_model": {
+            "type": "string"
+          },
+          "dataset": {
+            "type": "string"
+          },
+          "dataset_sha256": {
+            "type": "string"
+          },
+          "config_sha256": {
+            "type": "string"
+          },
+          "result_sha256": {
+            "type": "string"
+          },
+          "config": {
+            "$ref": "#/components/schemas/Config"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/Metrics"
+          },
+          "curve": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            }
+          },
+          "orders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Order"
+            }
+          }
+        },
+        "required": [
+          "schema",
+          "engine",
+          "strategy_version",
+          "fill_model",
+          "dataset",
+          "dataset_sha256",
+          "config_sha256",
+          "result_sha256",
+          "config",
+          "metrics",
+          "curve",
+          "orders"
+        ]
+      },
+      "Record": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{24}$"
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "duration_us": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "status": {
+            "const": "COMPLETED"
+          },
+          "runtime": {
+            "$ref": "#/components/schemas/Runtime"
+          },
+          "result": {
+            "$ref": "#/components/schemas/Result"
+          }
+        },
+        "required": [
+          "id",
+          "idempotency_key",
+          "created_at",
+          "duration_us",
+          "status",
+          "runtime",
+          "result"
+        ]
+      },
+      "Status": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "balance_type": {
+            "type": "string"
+          },
+          "account": {
+            "type": "string"
+          },
+          "engine": {
+            "type": "string"
+          },
+          "stopped": {
+            "type": "boolean"
+          },
+          "requests": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "denied": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "integrations": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "storage_healthy": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "mode",
+          "source",
+          "balance_type",
+          "account",
+          "engine",
+          "stopped",
+          "requests",
+          "denied",
+          "integrations",
+          "storage_healthy"
+        ]
+      },
+      "Market": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "market": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "string"
+          },
+          "tradable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "symbol",
+          "market",
+          "source",
+          "coverage",
+          "tradable"
+        ]
+      },
+      "Strategy": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "version"
+        ]
+      }
+    }
+  }
+}
